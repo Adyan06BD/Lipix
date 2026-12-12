@@ -1,0 +1,26 @@
+import cv2
+import numpy as np
+
+class LipixImageProcessor:
+    def __init__(self, image_path):
+        self.image_path = image_path
+        self.image = cv2.imread(image_path)
+
+    def apply_filter(self, filter_type='vivid'):
+        if filter_type == 'vivid':
+            # Enhance color saturation and contrast
+            hsv = cv2.cvtColor(self.image, cv2.COLOR_BGR2HSV)
+            hsv[:, :, 1] = np.clip(hsv[:, :, 1] * 1.3, 0, 255)
+            return cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+        elif filter_type == 'grayscale':
+            return cv2.cvtColor(self.image, cv2.COLOR_BGR2GRAY)
+        return self.image
+
+    def save_image(self, output_path, processed_img):
+        cv2.imwrite(output_path, processed_img)
+        print(f"Saved: {output_path}")
+
+if __name__ == "__main__":
+    processor = LipixImageProcessor("sample.jpg")
+    vivid_img = processor.apply_filter("vivid")
+    processor.save_image("output_vivid.jpg", vivid_img)
